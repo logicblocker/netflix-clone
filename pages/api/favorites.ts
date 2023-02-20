@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from "next";
+
 import prismadb from '@/libs/prismadb';
-import { getSession } from "next-auth/react";
+import serverAuth from "@/libs/serverAuth";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
@@ -8,17 +9,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(405).end();
     }
 
-    const session = await getSession({ req });
-
-    if (!session?.user?.email) {
-      throw new Error('Not signed in');
-    }
-
-    const currentUser = await prismadb.user.findUnique({
-      where: {
-        email: session.user.email,
-      }
-    });
+    const { currentUser } = await serverAuth(req);
 
     const favoritedMovies = await prismadb.movie.findMany({
       where: {
